@@ -54,43 +54,70 @@ class BaseIntegrator:
 
     def __str__(self):
         """Повертає рядкове представлення об'єкта інтегратора."""
-        pass
+        return (
+                    f"{self.method_name} на відрізку [{self.a}; {self.b}] "
+                    f"(порядок точності O(h^{self.order}))"
+                )
 
 
 class RectangleIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою середніх прямокутників."""
 
-    order = None
+    order = 2
     method_name = "Формула прямокутників"
-
+    
     def __init__(self, func, a, b):
-        pass
-
+        super().__init__(func, a, b)
+    
     def integrate(self, n):
-        pass
+    
+        h = (self.b - self.a) / n
+        total = 0.0
+        for i in range(n):
+            midpoint = self.a + (i + 0.5) * h
+            total += self.func(midpoint)
+        return h * total
 
 
 class TrapezoidIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою трапецій."""
 
-    order = None
+    order = 2
     method_name = "Формула трапецій"
 
     def __init__(self, func, a, b):
-        pass
+        super().__init__(func, a, b)
 
     def integrate(self, n):
-        pass
+
+        h = (self.b - self.a) / n
+        inner_sum = 0.0
+        for i in range(1, n):
+            x_i = self.a + i * h
+            inner_sum += self.func(x_i)
+        return h * (0.5 * (self.func(self.a) + self.func(self.b)) + inner_sum)
 
 
 class SimpsonIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою Сімпсона."""
 
-    order = None
+    order = 4
     method_name = "Формула Сімпсона"
-
+ 
     def __init__(self, func, a, b):
-        pass
-
+        super().__init__(func, a, b)
+ 
     def integrate(self, n):
-        pass
+ 
+        h = (self.b - self.a) / n
+        odd_sum = 0.0
+        even_sum = 0.0
+ 
+        for i in range(1, n):
+            x_i = self.a + i * h
+            if i % 2 == 1:
+                odd_sum += self.func(x_i)
+            else:
+                even_sum += self.func(x_i)
+ 
+        return (h / 3.0) * (self.func(self.a) + self.func(self.b) + 4.0 * odd_sum + 2.0 * even_sum)
